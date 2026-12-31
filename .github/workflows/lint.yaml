@@ -27,7 +27,7 @@ jobs:
       working-directory: chart
 
   lint-docs:
-    uses: krateo-platformops/.github/.github/workflows/lint-docs.yaml@d8135248a0e3513e97c2ddf7384a2dcc20149c4f # 3.16.0
+    uses: krateo-platformops/.github/.github/workflows/lint-docs.yaml@085c20922c85d23f6c59aad6912e175ffb62b1e3 # 3.21.0
 
   lint:
     runs-on: ubuntu-latest
