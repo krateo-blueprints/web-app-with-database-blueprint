@@ -6,7 +6,7 @@ resource: web-app-with-database
 tags:
   - krateo
   - example
-timestamp: 2026-12-31T00:00:00+00:00
+timestamp: 2027-01-01T00:00:00+00:00
 ---
 # Basic example
 
@@ -25,5 +25,7 @@ spec:
   image: ghcr.io/example/shop:1.4.2
   healthPath: /healthz
   copies: 2
+  # Optional: the app answers at https://shop.example.com. What this needs: ../../docs/usage.md
+  host: shop.example.com
   databaseSize: medium
 ```

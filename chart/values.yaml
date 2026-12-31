@@ -7,6 +7,13 @@ port: 8080
 # The path that answers when the app is ready.
 healthPath: /
 
+# The public name of the app, for example shop.example.com. Empty: the app is reachable inside the cluster only.
+# A name needs an image of your own.
+host: ""
+
+# The cert-manager ClusterIssuer that signs the certificate for that name.
+certificateIssuer: krateo-selfsigned-ca
+
 # How many copies of the app run.
 copies: 1
 
