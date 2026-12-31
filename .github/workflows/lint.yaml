@@ -1,0 +1,92 @@
+name: lint
+
+# The release refuses a commit with no successful run of this workflow (krateo-blueprints/charts PUBLISHING.md rule 10), and a
+# release tags a commit on main, which a pull_request run never covers.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # krateo-blueprints/charts PUBLISHING.md rules 9 and 14: every reusable workflow and the shared chart-push action are
+  # pinned by commit SHA with a version comment, and no chart is pushed bare. The shared check refuses anything else.
+  pinned-uses:
+    permissions:
+      contents: read
+    uses: krateo-blueprints/charts/.github/workflows/pinned-uses.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
+
+  # PUBLISHING.md rule 15: values.schema.json documents no default that values.yaml does not apply.
+  chart-defaults:
+    uses: krateo-blueprints/charts/.github/workflows/chart-defaults.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
+    with:
+      working-directory: chart
+
+  lint-docs:
+    uses: krateo-platformops/.github/.github/workflows/lint-docs.yaml@d8135248a0e3513e97c2ddf7384a2dcc20149c4f # 3.16.0
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The shared checks and the vocabulary, at a commit and never from a branch.
+      - uses: actions/checkout@v7
+        with:
+          repository: krateo-blueprints/charts
+          ref: bd1a941721df08d514ccf57a1204cdffbba873fa
+          path: .charts
+
+      - uses: azure/setup-helm@v5
+        with:
+          version: v3.19.0
+
+      - name: Stamp, lint and render
+        run: |
+          set -euo pipefail
+          cp -R "chart" "$RUNNER_TEMP/chart"
+          sed -i 's/CHART_VERSION/0.0.0/g' "$RUNNER_TEMP/chart/Chart.yaml" "$RUNNER_TEMP/chart/compositiondefinition.yaml"
+          helm lint --strict "$RUNNER_TEMP/chart" --set global.compositionId=r0123456789ab
+          helm template shop-x7k2m "$RUNNER_TEMP/chart" -f "chart/ci/default-values.yaml" > "$RUNNER_TEMP/render.yaml"
+
+      - name: The Marketplace annotations match the vocabulary and the render
+        run: |
+          set -euo pipefail
+          pip install --quiet pyyaml
+          python3 -I .charts/templates/check_creates.py --self-test
+          python3 -I .charts/templates/check_creates.py "chart/Chart.yaml" "$RUNNER_TEMP/render.yaml"
+          python3 -I .charts/templates/check_marketplace.py "chart/Chart.yaml" .charts/vocabulary/marketplace.yaml "$RUNNER_TEMP/render.yaml"
+
+      - name: The form accepts what is right and refuses what is wrong
+        run: |
+          set -euo pipefail
+          t() { helm template shop-x7k2m "$RUNNER_TEMP/chart" "$@" 2>&1; }
+          t --set image=ghcr.io/example/shop:1.4.2 --set healthPath=/healthz > own.yaml
+          grep -q 'image: "ghcr.io/example/shop:1.4.2"' own.yaml
+          if grep -qi memos own.yaml; then echo "::error::the example app's settings are in the render of another image"; exit 1; fi
+          refuse() { # text the message must hold, then the arguments
+            local want="$1" out; shift
+            if out="$(t "$@")"; then echo "::error::accepted: $*"; exit 1; fi
+            grep -qF -- "$want" <<< "$out" || { echo "::error::refused for another reason: $*: $out"; exit 1; }
+            echo "refused: $*"
+          }
+          refuse 'image' --set image=ghcr.io/example/shop
+          refuse 'image' --set image=ghcr.io/example/shop:latest
+          refuse 'image' --set-string $'image=a:1\nb'
+          t --set image=ghcr.io/example/shop:latest-2 > /dev/null # only the tag `latest` itself is refused
+          refuse 'healthPath' --set healthPath=health
+          refuse 'port' --set port=80
+          refuse 'copies' --set copies=0
+          refuse 'databaseSize' --set databaseSize=huge
+          refuse 'password' --set password=x
+
+      # retracted-versions.yaml is read by the installer's pin gate, which refuses a file it can't parse.
+      - name: Validate retracted-versions.yaml
+        run: |
+          set -euo pipefail
+          python3 -I hack/check_retracted_versions.py --self-test
+          python3 -I hack/check_retracted_versions.py
