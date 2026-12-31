@@ -1,0 +1,12 @@
+# web-app-with-database-blueprint
+
+A Krateo blueprint: a web app from its container image with a PostgreSQL database of its own. Published to
+oci://ghcr.io/krateo-blueprints/charts/web-app-with-database on the blueprints channel.
+
+## Shape
+- chart/ holds the chart. It renders a Deployment, a Service, a NetworkPolicy, a CloudNativePG Cluster and, for the example app, a ConfigMap.
+- Fields: image, port, healthPath, copies, size, databaseSize. values.schema.json is closed.
+- Needs the CloudNativePG operator (blueprint cloudnative-pg 0.30.0 or later) and a default storage class.
+
+## Versioning
+- version, appVersion and the CompositionDefinition's chart version are the CHART_VERSION placeholder, stamped from the release tag.
