@@ -37,7 +37,7 @@ Then open http://localhost:8080. To give it a public address, point your Ingress
 
 ## Tested
 
-On 31 December 2026 in a test cluster with one node (kind, Kubernetes 1.37.0), ordered through Krateo (core-provider 2.13.203), with the
+On 1 January 2027, with the published version 0.1.1, in a test cluster with one node (kind, Kubernetes 1.37.0), ordered through Krateo (core-provider 2.13.203), with the
 operator from the cloudnative-pg blueprint 0.30.0. All 74 checks passed:
 
 - **Used:** an account, a note and an attached file made in the notes app, and found in PostgreSQL. An image of one's own wrote and read

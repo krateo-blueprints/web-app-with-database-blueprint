@@ -2,7 +2,7 @@
 
 After this, you can open your app, and it keeps its data in its own PostgreSQL database.
 
-**Status: alpha.** Tested in a test cluster on 31 December 2026, before its first release. See [what was tested](docs/usage.md#tested).
+**Status: beta.** The published version 0.1.1 was used in a test cluster on 1 January 2027. See [what was tested](docs/usage.md#tested).
 
 ## What is this
 
