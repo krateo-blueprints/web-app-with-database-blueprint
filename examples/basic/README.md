@@ -18,7 +18,7 @@ kubectl apply -f composition.yaml
 kubectl -n my-team wait webappwithdatabases.composition.krateo.io/notes --for=condition=Ready --timeout=10m
 ```
 
-Replace `v0-1-0` with the version you registered (dots as dashes). For your own app, fill in `spec`:
+Replace `v0-1-1` with the version you registered (dots as dashes). For your own app, fill in `spec`:
 
 ```yaml
 spec:

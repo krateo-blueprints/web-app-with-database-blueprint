@@ -33,7 +33,8 @@ annotations:
   krateo.io/requires-cloudnative-pg-reason: "The CloudNativePG operator creates and runs the database."
   krateo.io/requires-crd: clusters.postgresql.cnpg.io
   krateo.io/requires-crd-reason: "The database is described by this resource."
-  # The images of the default render, by digest: the example app (Memos 26.11.3) and PostgreSQL 18.7.
+  # The images of the default render: the example app (Memos 26.11.3) by digest, and PostgreSQL 18.7. The template pins PostgreSQL by tag and
+  # digest, because the operator reads the version from the tag; the release check accepts only one of the two here.
   krateo.io/images: |-
     docker.io/neosmemo/memos@sha256:544d36b5f2a0747addb16e320bd601fddf626e29d71ddcbd371c3443c2636274
-    ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:f438b123b736732a3632dd6475336f28f5ba6f0ae947f0a857d554b03d4d980d
+    ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
