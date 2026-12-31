@@ -87,7 +87,8 @@ jobs:
           grep -q -- '- "shop.example.com"' public.yaml
           grep -q 'kind: Gateway$' public.yaml
           if grep -q 'kind: Gateway$' own.yaml; then echo "::error::a Gateway without a host name"; exit 1; fi
-          if own host= | diff - own.yaml; then echo "an empty host name changes nothing"; else exit 1; fi
+          t --set image=ghcr.io/example/shop:1.4.2 > without.yaml
+          own host= | diff - without.yaml || { echo "::error::an empty host name changes the render"; exit 1; }
           label="$(printf 'a%.0s' $(seq 63))"
           own "host=$label.example.com" > /dev/null # 63 characters are allowed
           for host in shop Shop.example.com '*.example.com' 10.0.0.1 shop.example.com:443 https://shop.example.com shop.example.com/a \
