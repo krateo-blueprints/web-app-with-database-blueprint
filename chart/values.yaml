@@ -25,7 +25,7 @@ databaseSize: small
 
 # The ServiceAccount of the database can be named. Its name is the database's own (the order's name followed by -db).
 # operator: leave it to the operator. existing: name it, for a database that exists already; a new one would wait.
-# create: name it and make it, for a new database.
+# create: name it and make it, for any database.
 serviceAccount: operator
 
 # Injected by Krateo for every composition. Do not set it by hand.

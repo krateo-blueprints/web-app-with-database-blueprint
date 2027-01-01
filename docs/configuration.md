@@ -48,9 +48,9 @@ that is long, has a dot or starts with a digit, look it up: `kubectl -n <namespa
 |---|---|---|
 | `operator` (default) | any database | nothing: the CloudNativePG operator looks after the account |
 | `existing` | a database that exists already; a new one would wait, because the account isn't there | names the account in the `Cluster` |
-| `create` | a new database | names it and makes it. On a database that exists already Helm refuses, because the operator's account isn't Helm's |
+| `create` | any database | names it and makes it. On a database that exists already, Krateo takes over its account and the database keeps running; plain Helm refuses |
 
-**What stays after deletion:** an account made with `create`, also when you change to another choice. Delete it by hand when no database
+**What stays after deletion:** the account of a database that was ordered with `create`, also when you change to another choice later. Delete it by hand when no database
 uses it: `kubectl -n <namespace> delete serviceaccount <name>-db`.
 
 **Image pull secrets:** with `existing` and `create` the operator adds none to the account. If the database's image needs one, put it on the
