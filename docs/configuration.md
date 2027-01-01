@@ -22,6 +22,8 @@ timestamp: 2027-01-01T00:00:00+00:00
 | `copies` | `1` | copies of the app, 1 to 10 |
 | `size` | `small` | each copy: small half a processor and 256 MiB, medium 1 and 1 GiB, large 2 and 4 GiB |
 | `databaseSize` | `small` | small one server with 5 GiB, medium two with 20 GiB each, large three with 100 GiB each |
+| `serviceAccount.name` | empty | the ServiceAccount of the database can be named. The name is final |
+| `serviceAccount.create` | `false` | the blueprint makes that account |
 
 `global` is filled in by Krateo. Any other field is refused.
 
@@ -36,6 +38,30 @@ timestamp: 2027-01-01T00:00:00+00:00
   has set it up. **An issuer that proves the name over http, such as `krateo-acme`, does not work here:** it answers on the platform's address,
   and your name points at the app's own.
 - An issuer signs whatever name an order asks for. A platform team that wants to limit the names does that in cert-manager, not here.
+
+## The database's ServiceAccount
+
+The ServiceAccount of the database can be named, with `serviceAccount.name` (the `Cluster`'s `spec.serviceAccountName`). It is off by
+default: the CloudNativePG operator then makes an account with the database's own name, `<name>-db`. `<name>` is the order's name; for a name
+that is long, has a dot or starts with a digit, look it up: `kubectl -n <namespace> get clusters.postgresql.cnpg.io`.
+
+**The name is final.** It can't be changed later; the operator refuses another one.
+
+| The database | `serviceAccount.name` | `serviceAccount.create` |
+|---|---|---|
+| exists already | `<name>-db`, the account it has; no other name | `false` |
+| is new, with an account made by this blueprint | a name other than `<name>-db` | `true`, and it stays `true` |
+| is new, with an account you made before | that account's name | `false` |
+
+The name is lowercase letters, digits and hyphens, at most 253 characters. CloudNativePG accepts no dots.
+
+About an account the operator did not make, from CloudNativePG 1.31.0
+([security](https://github.com/cloudnative-pg/cloudnative-pg/blob/v1.31.0/docs/src/security.md#using-a-shared-serviceaccount),
+[source](https://github.com/cloudnative-pg/cloudnative-pg/blob/v1.31.0/internal/controller/cluster_create.go)):
+
+- the operator only checks that it exists, and does not change it. Without it the database waits.
+- the operator makes the database's `Role` and `RoleBinding` for that account itself. It does not move an existing binding to another account.
+- the operator adds no image pull secrets to it. If the database's image needs one, put it on the account.
 
 ## What your app must do
 

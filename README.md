@@ -6,7 +6,7 @@ After this, you can open your app, and it keeps its data in its own PostgreSQL d
 
 ## What is this
 
-A Krateo blueprint with a form of eight fields. It gives you:
+A Krateo blueprint with a form of nine fields. It gives you:
 
 - your app, from its container image, in as many copies as you ask for
 - a PostgreSQL 18 database of its own, with a generated password that nobody types and no form shows
@@ -53,6 +53,7 @@ delete it: [docs/usage.md](docs/usage.md).
 | Copies of the app | 1 to 10 |
 | App size | small, medium or large |
 | Database size | small (one server, 5 GiB), medium (two servers, 20 GiB each) or large (three servers, 100 GiB each) |
+| Database's ServiceAccount | optional: [the ServiceAccount of the database can be named](docs/configuration.md#the-databases-serviceaccount). The name is final |
 
 What your app must do to work with it: [docs/configuration.md](docs/configuration.md).
 

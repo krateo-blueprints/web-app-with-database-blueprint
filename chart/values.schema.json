@@ -82,6 +82,16 @@
       "description": "small: one server with 512 MiB of memory and a 5 GiB disk. medium: two servers with 2 GiB and 20 GiB each. large: three servers with 4 GiB and 100 GiB each. With two or three servers another one takes over when the first fails. It can grow later, never shrink.",
       "enum": ["small", "medium", "large"],
       "default": "small"
+    },
+    "serviceAccount": {
+      "type": "object",
+      "title": "Database's ServiceAccount",
+      "description": "The ServiceAccount of the database can be named. Leave it as it is unless you need a name.",
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "title": "Name of the ServiceAccount", "maxLength": 253, "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?)?$", "description": "Empty: the operator makes one with the database's name. The name is final: it can't be changed later. A database that exists already has the account with its own name (the name of its Cluster, usually the order's name followed by -db), and only that name can be entered for it. Lowercase letters, digits and hyphens."},
+        "create": {"type": "boolean", "title": "Make the ServiceAccount", "description": "The chart makes the ServiceAccount. Needs a name other than the database's own, and a new database. Leave it off if the account exists already. Once on, it stays on."}
+      }
     }
   }
 }
