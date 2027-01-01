@@ -53,7 +53,7 @@ delete it: [docs/usage.md](docs/usage.md).
 | Copies of the app | 1 to 10 |
 | App size | small, medium or large |
 | Database size | small (one server, 5 GiB), medium (two servers, 20 GiB each) or large (three servers, 100 GiB each) |
-| Database's ServiceAccount | optional: [the ServiceAccount of the database can be named](docs/configuration.md#the-databases-serviceaccount). The name is final |
+| Database's ServiceAccount | optional: [the ServiceAccount of the database can be named](docs/configuration.md#the-databases-serviceaccount): operator, existing or create |
 
 What your app must do to work with it: [docs/configuration.md](docs/configuration.md).
 

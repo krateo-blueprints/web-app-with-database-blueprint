@@ -19,7 +19,7 @@ timestamp: 2027-01-01T00:00:00+00:00
 | `Cluster` (`postgresql.cnpg.io`) | PostgreSQL 18 with one, two or three servers. The CloudNativePG operator runs it and makes the password |
 | `NetworkPolicy` | lets only this app, the database's own servers and the operator reach the database |
 | `ConfigMap` | settings of the example app; not there with an image of your own |
-| `ServiceAccount` | only with `serviceAccount.create`: the database's account, under the name you entered |
+| `ServiceAccount` | only with `serviceAccount: create`: the database's account, with the database's name |
 
 With a public host name there are also:
 

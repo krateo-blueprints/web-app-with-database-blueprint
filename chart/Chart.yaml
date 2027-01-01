@@ -24,7 +24,7 @@ annotations:
   krateo.io/runs-on: any-cluster
   # Held to the render of ci/default-values.yaml. The ConfigMap belongs to the example app: with your own image there is none.
   # A public host name adds a Gateway, two HTTPRoutes, a Certificate and its Secret; it can't be combined with the example app.
-  # serviceAccount.create adds the database's ServiceAccount.
+  # serviceAccount: create adds the database's ServiceAccount.
   krateo.io/creates: |-
     1 apps/Deployment
     1 core/ConfigMap

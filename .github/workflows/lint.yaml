@@ -102,20 +102,16 @@ jobs:
           done
           for issuer in '' 'A' 'a b' 'a/b' $'a\nb'; do refuse 'certificateIssuer' --set-string "certificateIssuer=$issuer"; done
           refuse 'password' --set password=x
-          # The database's ServiceAccount: off unless named; the account only with create.
-          if grep -qE 'serviceAccountName|kind: ServiceAccount' own.yaml; then echo "::error::an account without serviceAccount"; exit 1; fi
-          t --set image=ghcr.io/example/shop:1.4.2 --set serviceAccount.name=shop-x7k2m-db > named.yaml
-          grep -q 'serviceAccountName: "shop-x7k2m-db"' named.yaml
-          if grep -q 'kind: ServiceAccount' named.yaml; then echo "::error::an account without create"; exit 1; fi
-          t --set serviceAccount.name=shop-account --set serviceAccount.create=true > account.yaml
-          grep -q 'serviceAccountName: "shop-account"' account.yaml
+          # The database's ServiceAccount: nothing by default, the name with existing, the account too with create.
+          if grep -qE 'serviceAccountName|kind: ServiceAccount' own.yaml; then echo "::error::an account by default"; exit 1; fi
+          t --set serviceAccount=existing > existing.yaml
+          grep -q 'serviceAccountName: shop-x7k2m-db' existing.yaml
+          if grep -q 'kind: ServiceAccount' existing.yaml; then echo "::error::existing makes an account"; exit 1; fi
+          t --set serviceAccount=create > account.yaml
+          grep -q 'serviceAccountName: shop-x7k2m-db' account.yaml
           grep -q 'kind: ServiceAccount' account.yaml
-          refuse 'serviceAccount.name is required' --set serviceAccount.create=true
-          refuse "database's own name" --set serviceAccount.name=shop-x7k2m-db --set serviceAccount.create=true
-          for name in Shop shop.account -shop shop- 'a b' "$(printf 'a%.0s' $(seq 254))"; do
-            refuse 'serviceAccount' --set-string "serviceAccount.name=$name"
-          done
-          refuse 'serviceAccount' --set serviceAccount.other=x
+          grep -q 'helm.sh/resource-policy: keep' account.yaml
+          refuse 'serviceAccount' --set serviceAccount=other
 
       # retracted-versions.yaml is read by the installer's pin gate, which refuses a file it can't parse.
       - name: Validate retracted-versions.yaml
