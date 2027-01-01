@@ -7,9 +7,18 @@ tags:
   - krateo
   - changelog
   - log
-timestamp: 2026-12-31T00:00:00+00:00
+timestamp: 2027-01-01T00:00:00+00:00
 ---
 # Log
+
+## 0.2.0
+
+A public host name, if you want one: the app answers over https at an address of its own, with a certificate. Empty means as before: inside the
+cluster only. A host name needs an image of your own.
+
+The database no longer waits for its clients before a restart, so the app is without it for a shorter time. CloudNativePG 0.29.1 is now enough.
+
+The ServiceAccount of the database can be named. It is optional and off by default.
 
 ## 0.1.1
 

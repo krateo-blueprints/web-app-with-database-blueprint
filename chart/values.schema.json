@@ -4,6 +4,12 @@
   "description": "Runs your app from its container image and gives it a PostgreSQL database of its own.",
   "type": "object",
   "additionalProperties": false,
+  "x-kubernetes-validations": [
+    {
+      "rule": "!has(self.host) || size(self.host) == 0 || (has(self.image) && size(self.image) > 0)",
+      "message": "A public host name needs an image of your own. Without one the notes app runs, and its first visitor becomes its administrator. Fill in the image or leave the host name empty."
+    }
+  ],
   "properties": {
     "global": {
       "type": "object",
@@ -34,6 +40,27 @@
       "maxLength": 200,
       "pattern": "^/[^\\x00-\\x20\\x7f-\\x9f\u2028\u2029\ufeff]*$"
     },
+    "host": {
+      "type": "string",
+      "title": "Public host name",
+      "description": "The name people open your app at, for example shop.example.com. The app then answers at https:// with this name. Write only the name, in lowercase and with at least one dot: no https://, no port, no wildcard, no IP address. Leave it empty to keep the app inside the cluster. It needs an image of your own, and somebody has to point the name at the app's address in DNS. Your cluster needs agentgateway and cert-manager for it.",
+      "maxLength": 253,
+      "pattern": "^(([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+([a-z]{2,63}|xn--([a-z0-9-]{0,58}[a-z0-9])))?$",
+      "x-kubernetes-validations": [
+        {
+          "rule": "!self.endsWith('.svc') && !self.endsWith('.cluster.local')",
+          "message": "This name belongs to the inside of the cluster. Enter the public name people open the app at, for example shop.example.com."
+        }
+      ]
+    },
+    "certificateIssuer": {
+      "type": "string",
+      "title": "Certificate issuer",
+      "description": "Only used with a public host name. The name of the cert-manager ClusterIssuer that signs the certificate. The usual one, krateo-selfsigned-ca, belongs to the platform; browsers warn about it until they trust it. For a certificate every browser accepts, enter an issuer that proves the name through DNS, for example krateo-acme-dns01.",
+      "minLength": 1,
+      "maxLength": 253,
+      "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$"
+    },
     "copies": {
       "type": "integer",
       "title": "Copies of the app",
@@ -55,6 +82,13 @@
       "description": "small: one server with 512 MiB of memory and a 5 GiB disk. medium: two servers with 2 GiB and 20 GiB each. large: three servers with 4 GiB and 100 GiB each. With two or three servers another one takes over when the first fails. It can grow later, never shrink.",
       "enum": ["small", "medium", "large"],
       "default": "small"
+    },
+    "serviceAccount": {
+      "type": "string",
+      "title": "Database's ServiceAccount",
+      "description": "The ServiceAccount of the database can be named. Its name is the database's own (the order's name followed by -db). operator: leave it to the operator. existing: name it, for a database that exists already; a new one would wait. create: name it and make it, for any database; the account of a new database stays after the order is deleted.",
+      "enum": ["operator", "existing", "create"],
+      "default": "operator"
     }
   }
 }

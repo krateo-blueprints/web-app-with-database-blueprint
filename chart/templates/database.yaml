@@ -13,12 +13,18 @@ metadata:
 spec:
   instances: {{ $size.servers }}
   imageName: {{ include "app.postgresImage" . | quote }}
+  {{- if ne (.Values.serviceAccount | default "operator") "operator" }}
+  serviceAccountName: {{ include "app.name" . }}-db
+  {{- end }}
   # A single server with a disruption budget would block every node drain.
   enablePDB: {{ gt $size.servers 1 }}
   bootstrap:
     initdb:
       database: app
       owner: app
+  # Before a restart PostgreSQL can wait for its clients to leave. An app that keeps its connections open never leaves, so the
+  # database would only be away for longer: three minutes with an operator that has this on by default. Saved data is safe either way.
+  smartShutdownTimeout: 0
   postgresql:
     parameters:
       shared_buffers: {{ $size.buffers | quote }}

@@ -8,7 +8,7 @@ tags:
   - release
   - runbook
   - oci
-timestamp: 2026-12-31T00:00:00+00:00
+timestamp: 2027-01-01T00:00:00+00:00
 ---
 # Release
 
@@ -29,7 +29,7 @@ from the tag, so chart, composition definition and tag are one number. Nothing i
    and the index's own content checks run on the package.
 3. The chart is pushed to `oci://ghcr.io/krateo-blueprints/charts/web-app-with-database:<tag>` and then indexed on the
    `blueprints` channel from the bytes the registry holds. A published version is immutable.
-4. A last job asserts the package is exactly `web-app-<tag>.tgz` and declares that name and version.
+4. A last job asserts the package is exactly `web-app-with-database-<tag>.tgz` and declares that name and version.
 
 A manual run (`workflow_dispatch`) is a dry run by default and needs `chart_version`.
 

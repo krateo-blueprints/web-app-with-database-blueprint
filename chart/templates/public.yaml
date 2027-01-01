@@ -1,0 +1,124 @@
+{{- if .Values.host }}
+{{- /* The form refuses this and the next one too; these guards also cover a plain `helm install`. */ -}}
+{{- if not .Values.image }}
+{{- fail "A public host name needs an image of your own. Without one the notes app runs, and its first visitor becomes its administrator. Fill in the image or leave the host name empty." }}
+{{- end }}
+{{- /* The platform's own issuer would sign such a name, and pods could take the holder for the service they know. */ -}}
+{{- if or (hasSuffix ".svc" .Values.host) (hasSuffix ".cluster.local" .Values.host) }}
+{{- fail "This name belongs to the inside of the cluster. Enter the public name people open the app at, for example shop.example.com." }}
+{{- end }}
+{{- $name := include "app.name" . }}
+# The app's own address on port 80 and 443. An address of its own, not a place on a shared one: another order with the same name can't take
+# visitors away here. The Gateway's name differs from the app's, because agentgateway gives its Service and Deployment the Gateway's name.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: {{ $name }}-public
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+spec:
+  gatewayClassName: agentgateway
+  infrastructure:
+    labels:
+      # The composition's UID, so the platform finds the pods of this address too.
+      krateo.io/composition-id: {{ .Values.global.compositionId | default "" | quote }}
+  listeners:
+    - name: http
+      port: 80
+      protocol: HTTP
+      hostname: {{ .Values.host | quote }}
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https
+      port: 443
+      protocol: HTTPS
+      hostname: {{ .Values.host | quote }}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: {{ $name }}-public-tls
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ $name }}-public
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+  annotations:
+    # external-dns joins the addresses of every route with the same name into one record. An order could then draw visitors away from
+    # whoever has that name already, so external-dns skips this route and a person points the name here.
+    external-dns.alpha.kubernetes.io/controller: none
+spec:
+  parentRefs:
+    - name: {{ $name }}-public
+      sectionName: https
+  hostnames:
+    - {{ .Values.host | quote }}
+  rules:
+    - filters:
+        # `set` replaces what a visitor sends, so the app can trust these.
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Forwarded-Proto
+                value: https
+              - name: X-Forwarded-Port
+                value: "443"
+              - name: X-Forwarded-Host
+                value: {{ .Values.host | quote }}
+      backendRefs:
+        - name: {{ $name }}
+          port: 80
+---
+# Plain http only sends people on to https.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ $name }}-redirect
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+  annotations:
+    external-dns.alpha.kubernetes.io/controller: none
+spec:
+  parentRefs:
+    - name: {{ $name }}-public
+      sectionName: http
+  hostnames:
+    - {{ .Values.host | quote }}
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ $name }}-public
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+spec:
+  secretName: {{ $name }}-public-tls
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: {{ .Values.certificateIssuer | quote }}
+  dnsNames:
+    - {{ .Values.host | quote }}
+---
+# cert-manager fills this in. It is made here, empty, so that it goes away with the order: cert-manager leaves a Secret it made itself behind,
+# unless it was installed with another setting. The type stays Opaque because kubernetes.io/tls can't be empty.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $name }}-public-tls
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+type: Opaque
+{{- end }}

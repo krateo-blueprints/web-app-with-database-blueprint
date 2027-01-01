@@ -27,7 +27,7 @@ jobs:
       working-directory: chart
 
   lint-docs:
-    uses: krateo-platformops/.github/.github/workflows/lint-docs.yaml@d8135248a0e3513e97c2ddf7384a2dcc20149c4f # 3.16.0
+    uses: krateo-platformops/.github/.github/workflows/lint-docs.yaml@a529db80ee19dd96ac48439996d06c09fc8f4f94 # 3.25.1
 
   lint:
     runs-on: ubuntu-latest
@@ -82,7 +82,36 @@ jobs:
           refuse 'port' --set port=80
           refuse 'copies' --set copies=0
           refuse 'databaseSize' --set databaseSize=huge
+          own() { t --set image=ghcr.io/example/shop:1.4.2 --set-string "$@"; }
+          own host=shop.example.com > public.yaml
+          grep -q -- '- "shop.example.com"' public.yaml
+          grep -q 'kind: Gateway$' public.yaml
+          if grep -q 'kind: Gateway$' own.yaml; then echo "::error::a Gateway without a host name"; exit 1; fi
+          t --set image=ghcr.io/example/shop:1.4.2 > without.yaml
+          own host= | diff - without.yaml || { echo "::error::an empty host name changes the render"; exit 1; }
+          label="$(printf 'a%.0s' $(seq 63))"
+          own "host=$label.example.com" > /dev/null # 63 characters are allowed
+          for host in shop Shop.example.com '*.example.com' 10.0.0.1 shop.example.com:443 https://shop.example.com shop.example.com/a \
+            -a.example.com a-.example.com a..example.com shop.example.com. "a$label.example.com" $'shop.example.com\nb' \
+            "$label.$label.$label.$label.com" shop.krateo-system; do
+            refuse 'host' --set image=ghcr.io/example/shop:1.4.2 --set-string "host=$host"
+          done
+          refuse 'needs an image of your own' --set host=shop.example.com
+          for host in shop.team-a.svc shop.team-a.svc.cluster.local; do
+            refuse 'inside of the cluster' --set image=ghcr.io/example/shop:1.4.2 --set host="$host"
+          done
+          for issuer in '' 'A' 'a b' 'a/b' $'a\nb'; do refuse 'certificateIssuer' --set-string "certificateIssuer=$issuer"; done
           refuse 'password' --set password=x
+          # The database's ServiceAccount: nothing by default, the name with existing, the account too with create.
+          if grep -qE 'serviceAccountName|kind: ServiceAccount' own.yaml; then echo "::error::an account by default"; exit 1; fi
+          t --set serviceAccount=existing > existing.yaml
+          grep -q 'serviceAccountName: shop-x7k2m-db' existing.yaml
+          if grep -q 'kind: ServiceAccount' existing.yaml; then echo "::error::existing makes an account"; exit 1; fi
+          t --set serviceAccount=create > account.yaml
+          grep -q 'serviceAccountName: shop-x7k2m-db' account.yaml
+          grep -q 'kind: ServiceAccount' account.yaml
+          grep -q 'helm.sh/resource-policy: keep' account.yaml
+          refuse 'serviceAccount' --set serviceAccount=other
 
       # retracted-versions.yaml is read by the installer's pin gate, which refuses a file it can't parse.
       - name: Validate retracted-versions.yaml

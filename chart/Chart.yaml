@@ -2,7 +2,7 @@ apiVersion: v2
 # An outcome (krateo-blueprints/charts PUBLISHING.md rule 17): one short form gives a running app with its own database.
 # Composition Kind: WebAppWithDatabase in composition.krateo.io.
 name: web-app-with-database
-description: "Your web app from its container image, with a PostgreSQL database of its own that only this app can reach. Starts with a small notes app, so there is something to open at once. Needs the CloudNativePG operator and a default storage class. Backups are not included."
+description: "Your web app from its container image, with a PostgreSQL database of its own that only this app can reach. Starts with a small notes app, so there is something to open at once. Needs the CloudNativePG operator and a default storage class. With a public host name it also answers over https; only that needs agentgateway, cert-manager with an issuer, and a DNS record. Backups are not included."
 type: application
 version: CHART_VERSION
 appVersion: CHART_VERSION
@@ -20,19 +20,25 @@ annotations:
   krateo.io/kind: outcome
   krateo.io/display-name: "Web app with its own database"
   krateo.io/category: environment
-  krateo.io/maturity: alpha
+  krateo.io/maturity: beta
   krateo.io/runs-on: any-cluster
   # Held to the render of ci/default-values.yaml. The ConfigMap belongs to the example app: with your own image there is none.
+  # A public host name adds a Gateway, two HTTPRoutes, a Certificate and its Secret; it can't be combined with the example app.
+  # serviceAccount: create adds the database's ServiceAccount.
   krateo.io/creates: |-
     1 apps/Deployment
     1 core/ConfigMap
     1 core/Service
     1 networking.k8s.io/NetworkPolicy
     1 postgresql.cnpg.io/Cluster
-  krateo.io/requires-cloudnative-pg: '>= 0.30.0'
+  krateo.io/requires-cloudnative-pg: '>= 0.29.1'
   krateo.io/requires-cloudnative-pg-reason: "The CloudNativePG operator creates and runs the database."
-  krateo.io/requires-crd: clusters.postgresql.cnpg.io
-  krateo.io/requires-crd-reason: "The database is described by this resource."
+  krateo.io/requires-agentgateway: '>= 1.4.1'
+  krateo.io/requires-agentgateway-reason: "Needed only for an order with a public host name: it opens the address for it."
+  krateo.io/requires-cert-manager: '>= 1.21.1'
+  krateo.io/requires-cert-manager-reason: "Needed only for an order with a public host name: it gets the certificate, from an issuer that must exist."
+  krateo.io/requires-crd: clusters.postgresql.cnpg.io, gateways.gateway.networking.k8s.io, httproutes.gateway.networking.k8s.io, certificates.cert-manager.io
+  krateo.io/requires-crd-reason: "The first one describes the database; the other three are needed only for an order with a public host name."
   # The images of the default render: the example app (Memos 26.11.3) by digest, and PostgreSQL 18.7. The template pins PostgreSQL by tag and
   # digest, because the operator reads the version from the tag; the release check accepts only one of the two here.
   krateo.io/images: |-

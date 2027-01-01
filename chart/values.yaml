@@ -7,6 +7,13 @@ port: 8080
 # The path that answers when the app is ready.
 healthPath: /
 
+# The public name of the app, for example shop.example.com. Empty: the app is reachable inside the cluster only.
+# A name needs an image of your own.
+host: ""
+
+# The cert-manager ClusterIssuer that signs the certificate for that name.
+certificateIssuer: krateo-selfsigned-ca
+
 # How many copies of the app run.
 copies: 1
 
@@ -15,6 +22,11 @@ size: small
 
 # What the database gets: small, medium or large. It can grow later, never shrink.
 databaseSize: small
+
+# The ServiceAccount of the database can be named. Its name is the database's own (the order's name followed by -db).
+# operator: leave it to the operator. existing: name it, for a database that exists already; a new one would wait.
+# create: name it and make it, for any database.
+serviceAccount: operator
 
 # Injected by Krateo for every composition. Do not set it by hand.
 global:
