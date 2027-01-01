@@ -2,7 +2,7 @@
 
 After this, you can open your app, and it keeps its data in its own PostgreSQL database.
 
-**Status: beta.** The published version 0.1.1 was used in a test cluster on 1 January 2027. See [what was tested](docs/usage.md#tested).
+**Status: beta.** The published version 0.1.1 was used in a test cluster on 1 January 2027. What is new in 0.2.0 was tested before it was published. See [what was tested](docs/usage.md#tested).
 
 ## What is this
 
@@ -53,7 +53,7 @@ delete it: [docs/usage.md](docs/usage.md).
 | Copies of the app | 1 to 10 |
 | App size | small, medium or large |
 | Database size | small (one server, 5 GiB), medium (two servers, 20 GiB each) or large (three servers, 100 GiB each) |
-| Database's ServiceAccount | optional: [the ServiceAccount of the database can be named](docs/configuration.md#the-databases-serviceaccount). The name is final |
+| Database's ServiceAccount | optional: [the ServiceAccount of the database can be named](docs/configuration.md#the-databases-serviceaccount): operator, existing or create |
 
 What your app must do to work with it: [docs/configuration.md](docs/configuration.md).
 

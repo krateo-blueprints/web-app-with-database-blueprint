@@ -13,8 +13,8 @@ metadata:
 spec:
   instances: {{ $size.servers }}
   imageName: {{ include "app.postgresImage" . | quote }}
-  {{- with (.Values.serviceAccount | default dict).name }}
-  serviceAccountName: {{ . | quote }}
+  {{- if ne (.Values.serviceAccount | default "operator") "operator" }}
+  serviceAccountName: {{ include "app.name" . }}-db
   {{- end }}
   # A single server with a disruption budget would block every node drain.
   enablePDB: {{ gt $size.servers 1 }}
