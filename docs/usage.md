@@ -57,6 +57,7 @@ is ready. The issuer must exist, see [configuration.md](configuration.md#the-pub
   adds one small gateway and a load balancer.
 - **Deleting it deletes the database and everything in it, for good.** Nothing is kept. (Only a storage class that keeps volumes, with the
   reclaim policy `Retain`, leaves the disks behind; somebody then has to delete them by hand.)
+- An account made with `serviceAccount.create` stays, see [configuration.md](configuration.md#the-databases-serviceaccount).
 - **Backups are not included.** Two or three servers protect against a failing server, not against a deletion or a mistake: every server
   holds the same data. When the first server fails, the last moments of writing can be lost. For data that matters, make your own copies, for example with `pg_dump`,
   or set up CloudNativePG's backups.
