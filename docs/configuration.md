@@ -50,8 +50,12 @@ that is long, has a dot or starts with a digit, look it up: `kubectl -n <namespa
 | The database | `serviceAccount.name` | `serviceAccount.create` |
 |---|---|---|
 | exists already | `<name>-db`, the account it has; no other name | `false` |
-| is new, with an account made by this blueprint | a name other than `<name>-db` | `true`, and it stays `true` |
+| is new, with an account made by this blueprint | a name other than `<name>-db` | `true` |
 | is new, with an account you made before | that account's name | `false` |
+
+**An account made with `serviceAccount.create` stays** after the order is deleted, and when `create` is turned off. Delete it by hand when no database
+uses it: `kubectl -n <namespace> delete serviceaccount <name>`. A new order can't make an account of that name again while it is there; with
+`create: false` it can use it.
 
 The name is lowercase letters, digits and hyphens, at most 253 characters. CloudNativePG accepts no dots.
 
