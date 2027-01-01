@@ -57,7 +57,7 @@ is ready. The issuer must exist, see [configuration.md](configuration.md#the-pub
   adds one small gateway and a load balancer.
 - **Deleting it deletes the database and everything in it, for good.** Nothing is kept. (Only a storage class that keeps volumes, with the
   reclaim policy `Retain`, leaves the disks behind; somebody then has to delete them by hand.)
-- An account made with `serviceAccount: create` stays, see [configuration.md](configuration.md#the-databases-serviceaccount).
+- An account that `serviceAccount: create` made stays, see [configuration.md](configuration.md#the-databases-serviceaccount).
 - **Backups are not included.** Two or three servers protect against a failing server, not against a deletion or a mistake: every server
   holds the same data. When the first server fails, the last moments of writing can be lost. For data that matters, make your own copies, for example with `pg_dump`,
   or set up CloudNativePG's backups.
@@ -75,7 +75,14 @@ operator from the cloudnative-pg blueprint 0.30.0. All 74 checks passed:
 - **Wrong input:** 12 wrong values were refused in the form.
 - **Deleting:** no database, disk or Secret was left, and the other order went on working.
 
-The public host name came later, in 0.2.0, and is not part of that test.
+**0.2.0, before it was published,** on 1 January 2027, in test clusters of the same kind:
 
-Not tested: a cluster with several nodes, the failure of a whole node, the size large, an update from one version of this blueprint to the
-next, and restoring a backup.
+- **Public host name:** with agentgateway and cert-manager the app answered at its name over https, and plain http only sent people on. Another name got
+  nothing. Two orders with the same name each kept their own address. The name was changed, removed and added again while the app went on
+  working. Wrong names were refused. 178 checks.
+- **The database's ServiceAccount:** every choice, and changes between them, with the CloudNativePG operator 1.30.1 and 1.31.0. Each time the
+  database's pod was deleted, and the database came back with its data.
+- **Update from 0.1.1, back to it, and forward again:** the data was kept, and the update restarted nothing.
+
+Not tested: a public host name with a real DNS record and a public certificate, a cloud's load balancer, a cluster with several nodes for the
+public host name, the failure of a whole node, the size large, and restoring a backup.
