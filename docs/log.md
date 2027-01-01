@@ -14,7 +14,9 @@ timestamp: 2027-01-01T00:00:00+00:00
 ## 0.2.0
 
 A public host name, if you want one: the app answers over https at an address of its own, with a certificate. Empty means as before: inside the
-cluster only, and nothing changes for existing orders. A host name needs an image of your own.
+cluster only. A host name needs an image of your own.
+
+The database no longer waits for its clients before a restart, so the app is without it for a shorter time. CloudNativePG 0.29.1 is now enough.
 
 ## 0.1.1
 

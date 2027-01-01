@@ -30,7 +30,7 @@ annotations:
     1 core/Service
     1 networking.k8s.io/NetworkPolicy
     1 postgresql.cnpg.io/Cluster
-  krateo.io/requires-cloudnative-pg: '>= 0.30.0'
+  krateo.io/requires-cloudnative-pg: '>= 0.29.1'
   krateo.io/requires-cloudnative-pg-reason: "The CloudNativePG operator creates and runs the database."
   krateo.io/requires-agentgateway: '>= 1.4.1'
   krateo.io/requires-agentgateway-reason: "Needed only for an order with a public host name: it opens the address for it."

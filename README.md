@@ -24,7 +24,7 @@ keeps accounts, notes and attached files in PostgreSQL, so you can see that the 
 
 It needs, before you order:
 
-- the CloudNativePG operator, from the **cloudnative-pg** blueprint 0.30.0 or later. One per cluster is enough
+- the CloudNativePG operator, from the **cloudnative-pg** blueprint 0.29.1 or later. One per cluster is enough
 - a default storage class. To let the database grow later, that class must allow its volumes to expand
 
 Only for an order with a public host name, it also needs:

@@ -19,6 +19,9 @@ spec:
     initdb:
       database: app
       owner: app
+  # Before a restart PostgreSQL can wait for its clients to leave. An app that keeps its connections open never leaves, so the
+  # database would only be away for longer: three minutes with an operator that has this on by default. Saved data is safe either way.
+  smartShutdownTimeout: 0
   postgresql:
     parameters:
       shared_buffers: {{ $size.buffers | quote }}

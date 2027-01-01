@@ -8,7 +8,7 @@ oci://ghcr.io/krateo-blueprints/charts/web-app-with-database on the blueprints c
   With host set also a Gateway, two HTTPRoutes, a Certificate and its Secret.
 - Fields: image, port, healthPath, host, certificateIssuer, copies, size, databaseSize. values.schema.json is closed.
 - host needs an image: host with an empty image is refused.
-- Needs the CloudNativePG operator (blueprint cloudnative-pg 0.30.0 or later) and a default storage class.
+- Needs the CloudNativePG operator (blueprint cloudnative-pg 0.29.1 or later) and a default storage class.
   Only with host: agentgateway, cert-manager with a ClusterIssuer, a DNS record.
 
 ## Versioning
