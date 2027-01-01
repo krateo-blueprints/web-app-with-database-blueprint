@@ -75,14 +75,13 @@ operator from the cloudnative-pg blueprint 0.30.0. All 74 checks passed:
 - **Wrong input:** 12 wrong values were refused in the form.
 - **Deleting:** no database, disk or Secret was left, and the other order went on working.
 
-**0.2.0, before it was published,** on 1 January 2027, in test clusters of the same kind:
+**The published version 0.2.0** on 1 January 2027, in test clusters with two and three nodes. All checks passed, 178 for the first point, 119 for the others:
 
 - **Public host name:** with agentgateway and cert-manager the app answered at its name over https, and plain http only sent people on. Another name got
   nothing. Two orders with the same name each kept their own address. The name was changed, removed and added again while the app went on
-  working. Wrong names were refused. 178 checks.
-- **The database's ServiceAccount:** every choice, and changes between them, with the CloudNativePG operator 1.30.1 and 1.31.0. Each time the
+  working. Wrong names were refused. What 0.1.1 was tested for was repeated as well.
+- **The database's ServiceAccount:** every choice, and changes between them, with the CloudNativePG operator 1.30.1; before publishing also with 1.31.0. Each time the
   database's pod was deleted, and the database came back with its data.
 - **Update from 0.1.1, back to it, and forward again:** the data was kept, and the update restarted nothing.
 
-Not tested: a public host name with a real DNS record and a public certificate, a cloud's load balancer, a cluster with several nodes for the
-public host name, the failure of a whole node, the size large, and restoring a backup.
+Not tested: a public host name with a real DNS record and a public certificate, a cloud's load balancer, the failure of a whole node, the size large, and restoring a backup.
