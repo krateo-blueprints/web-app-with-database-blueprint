@@ -47,6 +47,9 @@ is ready. The issuer must exist, see [configuration.md](configuration.md#the-pub
   for that time.
 - **Public host name:** adding, changing or removing it doesn't restart the app. After a change the old certificate stays until the new one is there.
 - **PostgreSQL's version** comes with the blueprint, not from the form.
+- **With `kubectl`, right after an update of the blueprint:** for some minutes the cluster still offers the version before as well, and `kubectl`
+  may pick that one. It then warns about an `unknown field` and drops what is new, such as `host`. Name the version in the command, for example
+  `kubectl -n <namespace> edit webappwithdatabases.v0-2-0.composition.krateo.io <name>`.
 
 ## Cost and deletion
 
